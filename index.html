@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="robots" content="noindex,nofollow">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Share a folder</title>
+<style>body{font:16px system-ui;max-width:820px;margin:2rem auto;padding:0 1rem}pre{background:#f4f4f4;padding:1rem;overflow:auto;border-radius:6px}button{margin:.3rem 0 1rem;padding:.4rem 1rem}h2{margin-top:2rem}</style></head><body>
+<h1>Share one folder between my Windows PCs</h1>
+<p>Run Step 1 on the PC that holds the files, in an <b>Administrator</b> PowerShell. Change <code>C:\Share</code> to the folder to share. It asks you for a password; none is stored here.</p>
+<h2>Step 1: on the PC with the files</h2>
+<pre id="a">New-LocalUser lanshare -Password (Read-Host -AsSecureString "Password") -PasswordNeverExpires
+Get-NetConnectionProfile | Set-NetConnectionProfile -NetworkCategory Private
+Set-NetFirewallRule -DisplayGroup "File and Printer Sharing" -Profile Private -Enabled True
+New-SmbShare -Name Files -Path "C:\Share" -ReadAccess "$env:COMPUTERNAME\lanshare"</pre>
+<button onclick="c('a')">Copy Step 1</button>
+<h2>Step 2: on the PC that opens it</h2>
+<p>Replace <code>PCNAME</code> with the name of the PC from Step 1.</p>
+<pre id="b">net use Z: \\PCNAME\Files /user:PCNAME\lanshare *</pre>
+<button onclick="c('b')">Copy Step 2</button>
+<h2>Undo (on the PC from Step 1)</h2>
+<pre id="u">Remove-SmbShare Files -Force
+Remove-LocalUser lanshare</pre>
+<button onclick="c('u')">Copy Undo</button>
+<script>function c(i){navigator.clipboard.writeText(document.getElementById(i).innerText)}</script>
+</body></html>
